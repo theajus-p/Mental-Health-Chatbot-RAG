@@ -1,0 +1,132 @@
+nameOverride: ""
+fullnameOverride: ""
+
+imagePullSecrets: []
+
+backends:
+  small:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: mental-health-chatbot/backend
+      tag: latest
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      port: 8000
+    env:
+      S3_BUCKET: mental-chatbot-docs
+      DOCS_S3_KEY: cbt.pdf
+      LLAMA_CPP_MODEL_PATH: /app/models/qwen1_5-1_8b-chat-q4_k_m.gguf
+      LLAMA_N_CTX: "2048"
+      LLAMA_TEMPERATURE: "0.0"
+      LLAMA_N_GPU_LAYERS: "0"
+      LLAMA_VERBOSE: "false"
+      CHROMA_COLLECTION_NAME: chatbot_docs
+      CHROMA_PERSIST_DIR: /app/chroma_store
+      FEEDBACK_DB_PATH: /app/data/feedback.db
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+      MODEL_VARIANT: small
+    storage:
+      models:
+        type: emptyDir
+        existingClaim: ""
+        size: 50Gi
+        storageClassName: ""
+        mountPath: /app/models
+      chroma:
+        type: emptyDir
+        existingClaim: ""
+        size: 20Gi
+        storageClassName: ""
+        mountPath: /app/chroma_store
+      data:
+        type: emptyDir
+        existingClaim: ""
+        size: 10Gi
+        storageClassName: ""
+        mountPath: /app/data
+    nodeSelector:
+      workload: gpu
+    resources: {}
+    podAnnotations: {}
+  large:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: mental-health-chatbot/backend
+      tag: latest
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      port: 8001
+    env:
+      S3_BUCKET: mental-chatbot-docs
+      DOCS_S3_KEY: cbt.pdf
+      LLAMA_CPP_MODEL_PATH: /app/models/qwen1_5-7b-chat-q4_k_m.gguf
+      LLAMA_N_CTX: "4096"
+      LLAMA_TEMPERATURE: "0.0"
+      LLAMA_N_GPU_LAYERS: "0"
+      LLAMA_VERBOSE: "false"
+      CHROMA_COLLECTION_NAME: chatbot_docs
+      CHROMA_PERSIST_DIR: /app/chroma_store
+      FEEDBACK_DB_PATH: /app/data/feedback.db
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+      MODEL_VARIANT: large
+    storage:
+      models:
+        type: emptyDir
+        existingClaim: ""
+        size: 80Gi
+        storageClassName: ""
+        mountPath: /app/models
+      chroma:
+        type: emptyDir
+        existingClaim: ""
+        size: 20Gi
+        storageClassName: ""
+        mountPath: /app/chroma_store
+      data:
+        type: emptyDir
+        existingClaim: ""
+        size: 10Gi
+        storageClassName: ""
+        mountPath: /app/data
+    nodeSelector:
+      workload: gpu
+    resources: {}
+    podAnnotations: {}
+
+frontend:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mental-health-chatbot/frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+  resources: {}
+  podAnnotations: {}
+  nodeSelector: {}
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: mentalchatbot.local
+      paths:
+        - path: /
+          pathType: Prefix
+          service: frontend
+          port: 80
+        - path: /api/small
+          pathType: Prefix
+          service: small
+          port: 8000
+        - path: /api/large
+          pathType: Prefix
+          service: large
+          port: 8001

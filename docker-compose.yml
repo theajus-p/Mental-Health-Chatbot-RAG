@@ -1,0 +1,22 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      CHROMA_PERSIST_DIR: /app/chroma_store
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/chroma_store:/app/chroma_store
+      - ./backend/data:/app/data
+      - ./backend/models:/app/models:ro
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_BACKEND_URL: http://localhost:8000
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"

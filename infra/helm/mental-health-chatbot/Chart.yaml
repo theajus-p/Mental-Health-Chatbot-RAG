@@ -1,0 +1,6 @@
+apiVersion: v2
+name: mental-health-chatbot
+description: Helm chart for deploying the mental health chatbot frontend and backend.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

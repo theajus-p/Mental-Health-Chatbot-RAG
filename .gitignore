@@ -1,0 +1,8 @@
+backend/.env
+backend/.env.docker
+backend/models/
+backend/chroma_store/
+backend/data/
+frontend/.env
+*.pyc
+__pycache__/

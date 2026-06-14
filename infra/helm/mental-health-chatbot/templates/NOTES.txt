@@ -1,0 +1,14 @@
+1. Inspect the rendered manifests:
+   helm template {{ .Release.Name }} {{ .Chart.Name }}
+
+2. Deploy the chart:
+   helm upgrade --install {{ .Release.Name }} {{ .Chart.Name }}
+
+3. Scale the GPU nodegroup before sending backend traffic if your model
+   backends are using the default workload=gpu node selector.
+
+4. The chart now deploys separate backend services for each model variant:
+   `small` and `large`.
+
+5. Build the frontend image with the correct VITE_BACKEND_URL before pushing it,
+   because the current frontend reads that value at build time.
